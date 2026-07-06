@@ -1,4 +1,4 @@
-let cart=[];
+let cart=JSON.parse(localStorage.getItem("mycart"))||[];
 
 const products = [
     {productId:"101",productName:"Samosa",price:10},
@@ -13,6 +13,34 @@ const productqtyinput = document.getElementById("product-qty");
 const addtocartbtn = document.getElementById("addtocart");
 const tablebody = document.getElementById("cart-items-body");
 
+
+function savecarttoLocalStorage(){
+    localStorage.setItem("mycart",JSON.stringify(cart));
+}
+
+function renderData(){
+    cart.forEach(item => {
+        const row = tablebody.inserRow();
+        row.setAttribute("data-id",item.Id);
+
+    const cell1 = row.insertCell(0);
+    const cell2 = row.insertCell(1);
+    const cell3 = row.insertCell(2);
+    const cell4 = row.insertCell(3);
+    const cell5 = row.insertCell(4);
+
+    cell1.textContent = item.ProductName;
+    cell2.textContent = item.Price;
+    cell3.textContent = item.Qty;
+    cell4.textContent = item.Total;
+    cell5.innerHTML = `<button class="delete-btn" aria-label="Delete">Delete</button>`;
+    });
+    document.addEventListener("DOMContentLoaded",()=>{
+        renderData();
+        productfilterinput.focus();
+    })
+
+}
 
 function getData(val){
 const product = products.filter((data)=>data.productId == val);
@@ -53,7 +81,7 @@ function addNewRow(productName,price,qty){
     }
 
     cart.push(item);
-
+    savecarttoLocalStorage();
     console.log(cart);
 }
 
@@ -75,5 +103,21 @@ addtocartbtn.addEventListener("click",(event)=>{
         productqtyinput.value="";
         productfilterinput.focus();
 })
+
+tablebody.addEventListener("click",event=>{
+    
+    const button = event.target.closest(".delete-btn");
+
+    if(button){
+        const row = button.closest("tr");
+        const rowId = row.getAttribute('data-id');
+        cart  = cart.filter(data => data.Id !== rowId);
+        savecarttoLocalStorage();
+        console.log(cart);
+        row.remove();
+    }
+})
+
+
 
 
